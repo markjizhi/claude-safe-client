@@ -49,18 +49,18 @@ docker compose version
 
 ## 第 5 步 安装 Skill 并配置静态代理
 
-在这台 Windows 电脑上打开 Codex，保持 Claude 安全助手运行。
+我在网上看到一个人做的SKill，可以用来配置这个小工具，关于配置静态IP的skill，按照下面这个步骤来使用，这个Skill虽然不是我做的。但是我已经实测过，是OK的。群友们放心使用。这个skill其实只需要做两步。第一步是安装。第二步是把你在静态IP上买到的代理地址。端口号用户名和密码。发给你的Codex。
 
-### 先在 Codex 安装 Skill
+### 第 1 小步 安装 Skill
 
-新建一个 Codex 聊天，把下面两行一起复制给 Codex。
+在这台 Windows 电脑上打开 Codex，保持 Claude 安全助手运行。在 Codex 新建一个聊天，复制并发送下面两行。
 
 ```text
 $skill-installer 请帮我安装这个 Codex Skill
 https://github.com/woshishuiwozaina/configure-claude-static-proxy/tree/main/configure-claude-static-proxy
 ```
 
-### 再发自己的代理信息
+### 第 2 小步 执行 Skill，再发自己的代理信息
 
 装好后，在同一个聊天里输入 `/skills`，选择「配置 Claude 静态代理」。找不到时，可以输入 `$`，搜索 `configure-claude-static-proxy`。
 
