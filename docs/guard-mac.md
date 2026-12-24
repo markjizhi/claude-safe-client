@@ -1,4 +1,4 @@
-# Claude 安全助手临时断网保护｜Mac 单文件源码版
+# Claude 安全助手临时断网保护｜Mac 单文件源码版 2.1
 
 > **先装小工具，再装断网保护。** 这是给 Claude 安全助手配套的独立工具。必须先[安装并配置好 Claude 安全助手](install-manual.md)，确认运行环境和代理正常，再安装本页的断网保护。没有安装小工具的用户请先完成上一步。
 >
@@ -10,9 +10,17 @@
 
 **把完整的 .md 原文件作为附件发给 Mac 上能操作本机的 Codex，再发送下面的安装请求。** 这份文件已包含菜单栏开关、监控程序、规则、构建及验证脚本，不需要原作者另发程序。安装后，仍然用原安全助手里的三个按钮。等助手自带的保护通过验证，再撤掉临时工具。
 
-**适用范围**　Apple 芯片 Mac、Docker Desktop、Claude 安全助手 0.5.17、默认端口、本机 HTTP 入口和独立 SOCKS5 出口。还需要开发工具和能下载构建依赖的网络。其他配置须先核对，不能保证直接安装。
+**适用范围**　Apple 芯片 Mac、Docker Desktop、Claude 安全助手 0.5.17、默认端口、标准路径的 ClashFX（本机 HTTP 入口）和独立 SOCKS5 出口。还需要开发工具和能下载构建依赖的网络。其他配置须先核对，不能保证直接安装。
 
 本方案主要保护 **Claude Code 所在的 Docker 容器**。规则生效后，容器内普通工作进程绕过代理的直连会被拦截。它不会让掉线变少。Mac 上的 Chrome 和桌面端只做连接抽查，无法强制拦截它们自身的所有直连。
+
+### 2.1 版多做了什么
+
+以前只看本机端口和出口选项。现在还会经助手代理定期发出小型 HTTPS 请求。线路检测失败时，暂停容器对外访问，同时阻断助手的代理入口。检测恢复后自动复核。日常 Chrome 无需换浏览器，原助手的三个按钮不变。
+
+**这是容器和助手代理的保护。** 桌面端与专用 Chrome 经过助手代理的连接受这项限制。它们在 Mac 上自行发起的其他连接只能抽查，尚未启用系统级应用防火墙。检测成功只证明测试地址当时可用，不能保证出口 IP 固定、VPS 始终在线或 Claude 服务正常。
+
+**启用前请了解**　助手环境运行时，程序在上一次成功约 15 秒后再次检查。通过原来的代理向 Apple 的 `www.apple.com` 或 Google 的 `www.gstatic.com` 发送无账号 HTTPS HEAD 请求。首个站点失败或较慢时，由另一个站点复核。不会把聊天、文件或账号发给检测网站。检测站点能看到访问它的出口地址。若不同意定期检测，请勿启用此版本。
 
 ## 你只需要做三件事
 
@@ -21,7 +29,7 @@
 **第二步，上传这份文件，把下面这段话发给 Codex。**
 
 ```text
-请先只读确认我的 Mac 已经装好并配置了 Claude 安全助手，未安装或配置不兼容就停下。请按附件给这个小工具加装临时断网保护。先说明权限、影响和回滚方式，等我确认后再安装。请提取并核验文档末尾的 8 个源文件，按原版构建和测试，不要凭描述重写。保留原助手三个按钮，关闭助手容器内的代理 IPv6，双向拦截容器 IPv6，不改全机网络。需要真实环境时提醒我只启动运行环境，别替我启动 Claude 或 Chrome。请分别报告容器直连、IPv6、正常代理和未覆盖的风险。
+请先只读确认我的 Mac 已经装好并配置了 Claude 安全助手，未安装或配置不兼容就停下。请按附件给这个小工具加装临时断网保护。先说明定期联网检测、权限、影响和回滚方式，等我确认后再安装。请提取并核验文档末尾的 8 个源文件，按原版构建和测试，不要凭描述重写。保留原助手三个按钮，关闭助手容器内的代理 IPv6，双向拦截容器 IPv6，不改全机网络。需要真实环境时提醒我只启动运行环境，别替我启动 Claude 或 Chrome。请分别报告容器直连、IPv6、助手代理入口和实际 HTTPS 检测结果，并说明未覆盖的风险。
 ```
 
 **第三步，等 Codex 验收。** 当它提示需要真实环境时，只在原助手里点「启动运行环境」。先不要点下面的三个客户端按钮。等 Codex 核验成功、盾牌显示「容器受限」，再开始使用。若只完成了模拟测试，就还没有验证你的真实环境。不要自行断开全机网络来试。
@@ -31,14 +39,14 @@
 ### 装好后怎么用
 
 1. 启动平时使用的本机代理和 Docker Desktop，打开原助手，点「启动运行环境」。
-2. 等助手确认代理可用，且菜单栏盾牌显示 **容器受限**。两个状态都要看。助手显示绿色时，容器也可能尚未运行。
+2. 等助手确认代理可用，且菜单栏盾牌显示 **容器受限**。点开盾牌核对“上次 HTTPS 成功”和“程序心跳”。助手显示绿色时，容器也可能尚未运行。
 3. 按原来的习惯选择 Claude Code、Google Chrome 或 Claude 客户端。用完先保存工作、退出专用窗口，再点「停止运行环境」。盾牌回到待命。
 
 | 盾牌状态 | 你应该怎么做 |
 |---|---|
 | 待命、核验中 | 工具在等环境或检查规则，先不要打开客户端。 |
-| 容器受限 | 容器规则已核实。桌面端和 Chrome 仍只受到下表所述的部分保护。 |
-| 已阻断 | 暂停发送，检查助手、Docker 和本机代理。不要靠关闭保护恢复联网。 |
+| 容器受限 | 容器和代理已受限，最近一次 HTTPS 请求成功。桌面端和 Chrome 仍只受到下表所述的部分保护。 |
+| 已阻断 | 暂停发送，等自动复核。若未恢复，让 Codex 检查助手、Docker、本机代理和检测站点。不要靠关闭保护恢复联网。 |
 | 未确认、检查外联、盾牌消失 | 暂停使用。保存工作后停止助手环境，让 Codex 排查。 |
 | 已关闭 | 临时保护没有启用。需要时从菜单重新开启，等它再次核验。 |
 
@@ -69,10 +77,14 @@
 | 主机 | Apple 芯片 Mac，验证基线 macOS 15.7.9。普通登录用户，已能使用 Xcode 命令行工具、`/usr/bin/python3`、Swift 和本地代码签名。 |
 | Docker | 本机 Docker Desktop，使用当前用户的 Unix 套接字，能访问 Engine API v1.44。禁止远程上下文和宿主网络。能在 Docker 内使用 nft 后端的 iptables、IPv6、owner、conntrack、time。 |
 | 原助手 | macOS 0.5.17，已有工作区和代理配置，标准默认端口。工作用户是非 root 的 claude，内核为 root 的 mihomo。默认的工作区挂载、配置卷和 Compose 标签都能核验。 |
-| 代理链 | HTTP 入口 7890，SOCKS5 独立出口，出口 UDP 关闭。仅回环控制端口 29090，代理端口 17890。规则模式，PROXY 当前选项为 IPFly-Exit。 |
+| 代理链 | ClashFX HTTP 入口 7890，无入口鉴权。独立 SOCKS5 出口，当前仅适配原有 EXIT_TLS=false、EXIT_UDP=false 的配置。不得为适配而关闭已有 TLS。仅回环控制端口 29090，代理端口 17890。规则模式，PROXY 当前选项为 IPFly-Exit。 |
 | 已有保护 | 不与同类工具并装，尤其不要覆盖旧的菜单栏工具。识别到冲突、配置不符或多实例无法区分时，保留现状并报告。 |
 
 **不符合表格时**，先列出具体差异。不要通过放宽识别条件、删掉失败检查、给目标容器提权或全局禁网来取得“通过”。若用户另行要求适配，保留原文件，在副本上修改，重新审查和测试。Windows、Linux、Intel Mac、远程 Docker 和其他架构未得到本版验证。
+
+**额外前提**　核对 /Applications 中的 ClashFX、Docker Desktop 签名与实际监听进程路径。当前代码只核对可执行路径、监听端口和容器信息，不替代信任验证。检查运行镜像自带可用的 /usr/local/bin/node、curl 和可信 CA，确认 UID 61234 未被其他程序占用。确认设置未允许不可信容器共享网络空间。助手在宿主发布的 17890 若绑定所有接口，需要独立评估局域网暴露风险。本工具不修改宿主端口绑定。
+
+**从旧版升级**　保留旧版源码及构建目录。在新目录提取、审阅、构建和测试。若预检发现已有保护，先识别版本，绝不覆盖。获得确认后退出专用窗口并停止助手环境，使用原版本管理脚本关闭、核对撤回、卸载旧版，随后用新版重新预检和安装。没有旧版的管理脚本或撤回记录时，先找清原安装方式，不要直接删除规则或应用。
 
 ### B. 提取与审阅
 
@@ -104,19 +116,19 @@ print('已提取 8 个文件，尚未执行或安装')
 
 ### C. 分阶段执行，不要整段粘贴执行
 
-1. **预检**　运行 `/usr/bin/python3 -I -B manage.py check`。它只覆盖基础条件，还需按实施要求第 1 节核查真实环境。若原助手尚未生成配置，先说明缺什么。已存在其他防护规则时，不能直接安装。说明预计下载的基础镜像和软件包、Docker 权限、登录自启、影响和撤回方法，等本人明确确认。
+1. **预检**　运行 `/usr/bin/python3 -I -B manage.py check`。它只覆盖基础条件，还需按实施要求第 1 节核查真实环境。若原助手尚未生成配置，先说明缺什么。已存在其他防护规则时，不能直接安装。说明预计下载的镜像和软件包、Docker 权限、登录自启、自动 HTTPS 检测、影响和撤回方法，等本人明确确认。不同意自动检测时只允许离线审阅和获准的隔离测试，不开启保护。
 2. **构建**　运行 `/usr/bin/python3 -I -B build.py`。使用 Ubuntu 24.04 签名软件仓库，分别构建运行镜像和测试镜像，在当前目录下产生 `build/`。默认不放行宿主剪贴板桥。如需与参考机一样保留该功能，先核实它确由原助手提供、仅在所需地址和端口使用并有鉴权。经用户同意，首次构建改用 `/usr/bin/python3 -I -B build.py --clipboard`。二者只选一个。镜像与包可能随时间更新，不保证跨设备二进制相同。
-3. **模拟**　运行 `/usr/bin/python3 -I -B lab.py`。用一次性容器和本机回显服务测试普通用户、代理角色、UDP、IPv6 回环、临时许可过期及撤回。为缩短测试，模拟许可设为 6 秒，过期后分别检查新连接和已经建立的连接。日常运行的许可为 12 秒。脚本通过才会写入与本次构建对应的测试凭据。此处的代理角色为模拟进程，不能代表真实服务商可用。其余故障用第 5 节的隔离测试补测，不能把没做的项目写成通过。
+3. **模拟**　运行 `/usr/bin/python3 -I -B lab.py`。用一次性容器和本机回显服务测试普通用户、代理角色、UDP、IPv6 回环、临时许可过期及撤回。为缩短测试，模拟许可设为 6 秒，过期后分别检查新连接和已经建立的连接。日常运行的许可为 12 秒。脚本通过才会写入与本次构建对应的测试凭据。此处的代理角色为模拟进程，不能代表真实服务商可用。用第 5 节的隔离测试补测线路故障和自动恢复，不能把没做的项目写成通过。
 4. **安装**　确认原助手环境已停止且用户工作已保存，再执行 `/usr/bin/python3 -I -B manage.py install`。安装后默认关闭。菜单栏应用位于 `~/Applications/Claude 网络保护.app`，用户登录项是 `~/Library/LaunchAgents/local.ca.egress.plist`，状态目录是 `~/Library/Application Support/CA-Egress`。不使用 sudo，不修改原助手安装包、持久化配置或宿主 Clash。开启后会将助手容器内的 Mihomo 运行时 IPv6 开关设为关闭。
 5. **开启**　点菜单中的「开启自动保护」，或运行 `/usr/bin/python3 -I -B manage.py on`。确认「待命」后，请用户只启动原助手的运行环境。如果已经显示运行而 Docker 中没有对应目标，不要相信绿色提示，也不要擅自重启。请用户确认后只重启运行环境。
-6. **实机验收**　用 `/usr/bin/python3 -I -B manage.py status` 核对最新状态。「容器受限」出现后，执行 `/usr/bin/python3 -I -B verify.py`。它以容器中的普通工作用户启动 Node 测试程序，不启动 Claude。它同时检查防护规则、IPv6、直连计数增量和容器内代理端口。若用户同意向苹果官网发无账号 HTTPS HEAD 请求，可改用 `/usr/bin/python3 -I -B verify.py --https`。用户未同意时，不执行外网测试。再按后文「验收必须包含对照组」的说明逐项记录。若 IPv6 回环在安装前就不可用，请单独说明，不能捏造拦截证据。
+6. **实机验收**　用 `/usr/bin/python3 -I -B manage.py status` 核对最新状态。「容器受限」出现后，执行 `/usr/bin/python3 -I -B verify.py`。它以容器中的普通工作用户启动 Node 测试程序，不启动 Claude。它同时检查防护规则、IPv6、直连计数增量和容器内代理端口。若另获同意向苹果官网发一次额外的无账号 HTTPS HEAD 请求，可改用 `/usr/bin/python3 -I -B verify.py --https`。不带 --https 时只检查自动探测的成功时间，不额外发送外部请求。再按后文「验收必须包含对照组」的说明逐项记录。若 IPv6 回环在安装前就不可用，请单独说明，不能捏造拦截证据。
 7. **交付**　告诉用户盾牌位置、实际已测项目、未测项目、是否保留剪贴板桥，以及本机源码目录和撤回步骤。若因兼容问题无法完成，明确写出卡在哪一步，不能只凭进程或界面显示成功。
 
 ### D. 失败与卸载
 
 - 查看状态用 `/usr/bin/python3 -I -B manage.py status`。若状态不明，先保存工作、退出专用窗口并在原助手停止运行环境，不要点重置。撤回未确认前保留工具和源码。
 - 暂时关闭用菜单「关闭并撤回容器规则」，或 `/usr/bin/python3 -I -B manage.py off`。确认状态为 off。关闭会撤销本工具的容器防火墙，**不会替用户重新打开代理内核的 IPv6**。
-- 获得卸载许可、停止助手环境并关闭保护后，执行 `/usr/bin/python3 -I -B manage.py remove`。只有核对安装记录且没有待回收规则才卸载。应用、登录项和状态目录移入用户废纸篓，源码和镜像保留。若构建目录丢失或安装未完成，先核实安装清单和真实规则，不能靠强制删除解决。
+- 获得卸载许可、停止助手环境并关闭保护后，执行 `/usr/bin/python3 -I -B manage.py remove`。只有核对安装记录且没有待回收规则才卸载。应用、登录项和状态目录移入用户废纸篓，源码和镜像保留。若签名提示 Finder 信息或资源分支错误，先检查工作目录和应用位置是否被云盘同步。请使用本地非同步目录重新构建，勿全盘清除文件属性或绕过系统签名检查。若构建目录丢失或安装未完成，先核实安装清单和真实规则，不能靠强制删除解决。
 - 若用户还要释放磁盘，核对 `build/manifest.json` 中的镜像 ID 与本次生成的标签，仅移除这次新建且无其他用途的两个本地标签。不得使用全局清理或强制删除。卸载后核对登录项、进程、规则和无关项目。
 
 
@@ -128,9 +140,11 @@ print('已提取 8 个文件，尚未执行或安装')
 
 **参考机原有版本的实际结果。** 容器内普通用户直连本机代理、尝试 IPv4 外联、IPv6 回环和 UDP 通信时，防火墙拦截计数增加。经指定代理的 HTTPS 请求成功。守护进程退出、出口切换和撤回规则在隔离环境验证。没有启动真实 Claude 客户端做长对话验证。新设备必须重新测试。
 
-**分享版的复现记录（2026 年 12 月 18 日）**　将本方案的单文件源码版带到空目录，提取 8 个文件，构建原生应用和两个镜像。一次性容器测试通过了 IPv4 直连阻断、UDP 和 IPv6 回环拦截、准许路径、许可到期后新旧连接阻断、恢复和撤回。另在临时目录中验证了应用签名、清单核对及移除。登录项加载与退出仅做模拟。参考机已有保护，没有重复安装分享版，也没有在第二台 Mac 上做完整验收。
+**早期单文件分享版的复现记录（2026 年 12 月 18 日）**　将本方案的单文件源码版带到空目录，提取 8 个文件，构建原生应用和两个镜像。一次性容器测试通过了 IPv4 直连阻断、UDP 和 IPv6 回环拦截、准许路径、许可到期后新旧连接阻断、恢复和撤回。另在临时目录中验证了应用签名、清单核对及移除。登录项加载与退出仅做模拟。参考机已有保护，没有重复安装分享版，也没有在第二台 Mac 上做完整验收。
 
 **与参考机的两处区别**　参考机原有保护允许助手的剪贴板桥。分享版默认关闭这条例外，需保留时按上文 C 的第 2 步确认。参考机网络服务原有的 IPv6 设置没有打包，分享版只处理容器和其内部代理，不更改 Mac 网络服务。
+
+**2.1 实测范围（2026 年 12 月 25 日）**　已从单份 Markdown 重新提取 8 个文件，构建并通过隔离网络测试。　同一台参考机已实际运行新版，核对了助手容器的 IPv4、IPv6、普通工作用户直连拦截、控制端口与代理入口规则、最近的 HTTPS 成功时间。独立测试环境验证了本机入口可达但远端拒绝、无效证书、失败响应、探测结果处理、许可到期与撤回。两分钟实机观察出现一次检测未通过，助手代理暂停后约 12 秒自动恢复。未确认失败原因，不能据此承诺线路稳定。没有启动 Claude，也没有切换真实节点、停掉真实 VPS 或测试第二台 Mac。向新设备交付时请分别列出实测和未测项目。
 
 ### 1. 只读预检，先确定保护对象
 
@@ -171,13 +185,13 @@ print('已提取 8 个文件，尚未执行或安装')
 
 ### 3. 先拒绝，验证通过后只给指定路径短时放行
 
-建立有本工具唯一标记的独立链。先存好原有规则摘要与回滚信息。将 IPv4 出站和 IPv6 入站、出站链首跳转到相应自有链。每个地址族单独原子更新，只替换自有链内容，保留其他规则。在未完成两种地址族的规则安装前，不启动业务进程、不发放网关许可。每次写入后查实际顺序和内容。禁止清空整张表、修改全局默认策略或给所有已建立连接统一放行。
+建立有本工具唯一标记的独立链。先存好原有规则摘要与回滚信息。将 IPv4 和 IPv6 的 INPUT、OUTPUT 链首跳转到相应自有链。每个地址族单独原子更新，只替换自有链内容，保留其他规则。在未完成两种地址族的规则安装前，不启动业务进程、不发放网关许可。每次写入后查实际顺序和内容。禁止清空整张表、修改全局默认策略或给所有已建立连接统一放行。
 
 | 顺序 | 在目标网络命名空间内执行的规则 |
 |---|---|
 | 1 | IPv6 的 INPUT、OUTPUT 全部 DROP，包括回环。先确认两条跳转都生效。 |
 | 2 | IPv4 OUTPUT 先禁止普通工作用户连接控制端口。只保留业务必需的本地回环通信，核对没有额外转发器。 |
-| 3 | 允许原代理和管理服务回应已有的合法入站请求。限定 TCP、实际服务源端口和连接追踪 REPLY 方向。 |
+| 3 | IPv4 INPUT 只在有效期内允许到容器 7890 的 TCP 请求，其他时段阻断新旧数据，UDP 始终拒绝。控制器可答复检查，代理的对外答复需匹配实际服务源端口、许可时间与 REPLY 方向。 |
 | 4 | 如确需剪贴板桥，单独核验宿主地址、端口和鉴权。只保留该目的地址和端口，不允许整个网段。 |
 | 5 | 仅在核验通过时，按代理进程用户 ID、经核实的宿主网关 IPv4、TCP 入口端口和截止时间同时匹配。工作用户不得使用这条许可。 |
 | 6 | 其余 IPv4 出站全部 DROP。包括绕过代理的 TCP、UDP、外部 DNS 和未授权的宿主机连接。另测 Docker 内置 DNS 是否代发。 |
@@ -188,18 +202,22 @@ print('已提取 8 个文件，尚未执行或安装')
 
 ### 4. 状态判断与自动恢复
 
+**先检测再恢复**　刚启动或发生故障时，容器内普通用户、代理进程和宿主映射的代理入口均无业务许可。只有短时启用的检测进程（UID 61234）可在隔离检测阶段访问指定网关的 HTTP 入口。它通过相同的 HTTP 和 SOCKS5 两跳向检测站点发送 HTTPS 请求。脚本在助手容器内使用已有代理环境变量完成必要认证，不在命令行、日志、文档或检测站点请求中传递代理口令。检测通过后关闭这条例外，重新确认实例与控制器，再开放有限期业务许可并通过实际 17890 代理复测。复测成功才显示「容器受限」。首轮复测期间已经有有限期的业务许可，应等状态确认后再启动客户端。
+
+**运行中**　除本机端口、台前进程抽查和规则续期外，独立核对 HTTPS 证书并核对指定站点的预期状态码。每轮第一次检测失败或超过约 2.5 秒，尝试另一个检测站点，不切节点。两站均未通过即暂停代理，后续间隔逐步延长，最长约 30 秒。检测与断线之间有时间差，检测站点故障也会引起暂停。12 秒是最后一次放行规则的有效期，不是远端掉线检测时限。阻断不代表主动销毁所有 TCP 会话，恢复后客户端可能重试。
+
 ```text
 用户关闭保护 → 核对原目标 → 撤回自有规则 → 复查 → 显示已关闭
 无目标容器   → 待命，不新建业务容器，不代替用户启动 Claude
 发现新容器   → 核对身份和网络 → 先装阻断规则 → 读回检查
-检查通过     → 发放短时许可 → 回读验证 → 显示容器受限
+检测通过     → 发放短时许可 → 核对实际代理 HTTPS 与规则 → 显示容器受限
 检查失败     → 撤销临时许可或停止续期 → 验证拒绝规则
 已证实拦截   → 已阻断
 结果不明     → 未确认并告警，不能显示绿色
 ```
 
 - 参考版通过本机回环控制端口 29090 检查 `GET /proxies/PROXY` 的 `now` 是否为 `IPFly-Exit`，再检查规则模式、入口、IPv6 和容器身份。实际出口名必须来自本机合法配置。核对指定出口通过入口拨号，不允许 DIRECT 或只走入口。控制密钥只在内存使用，禁止发送到外部或跟随重定向。
-- 使用本机已知入口地址做限时探测，验证服务归属。仅端口可连或选择项正确，不能证明服务商可用。探测失败要区分“容器限制生效”和“外部线路故障”。不擅自换节点或切出口。若需验证最后一跳，使用用户认可的无账号测试目标，仅记录必要的判断结果。没有验证就写“远端未知”。
+- 使用本机已知入口地址做限时探测，验证服务归属。仅端口可连或选择项正确，不能证明服务商可用。探测失败要区分“容器限制生效”和“外部线路故障”。不擅自换节点或切出口。查看自动检测的结果。若需验证最终公网 IP，另征得同意并使用可信回显服务，未测试时标注“最终出口 IP 未核实”。
 - 容器替换、睡眠唤醒、网络变化和控制器重启后重新识别和核验。状态应附最近检查时间。心跳过期、规则不全、撤回失败都显示“未确认”。显示“容器受限”前必须完成两种地址族的核验。
 - 对专用 Chrome 和桌面端，只按助手的独立资料目录、明确的代理参数和子进程关系抽查。发现可疑外联就提示暂停。不要杀进程、关闭浏览器沙箱或用进程名批量拦截普通 Chrome。
 
@@ -213,7 +231,7 @@ print('已提取 8 个文件，尚未执行或安装')
 | IPv4 防绕行 | 测试服务在对照环境可达。工作用户绕过容器代理访问测试服务或宿主入口时被拒绝，对应 DROP 计数增加。 |
 | IPv6 与 UDP | 临时环境中 IPv6 回环先能连接，安装规则后失败。分别检查 IPv6 输入、输出规则与 TCP、UDP 探测。若本来没有路由，不能把“无路由”当成防火墙证据。 |
 | 正常通路 | 容器内代理可用。经指定链路访问获准的无账号 HTTPS 目标，验证响应和实际链路。不得用真实聊天消息测试。 |
-| 异常与恢复 | 在模拟环境让入口失效、出口拒绝、选择项改变、监控退出。验证许可到期后连既有流也不再放行，恢复前必须重新核验。 |
+| 异常与恢复 | 在模拟环境让入口失效、入口仍正常但出口拒绝、单个检测站点失效、两站同时失效、选择项改变、监控退出。确认失败时普通用户和代理均无法使用恢复探测的例外。验证许可到期后连既有流也不再放行，恢复前必须重新核验。 |
 | 开关与重建 | 模拟环境连续开关两次并重建容器。旧 ID 不被复用，无重复规则。关闭后对照恢复，其他规则不变。 |
 
 计数器可能在规则续期时重置。请在同一轮规则有效期间记录探测前后数值，遇到重置就重测。最终报告按 **真实环境通过、仅模拟通过、未验证、失败** 分别列出结果。未验证桌面端、Chrome 或远端 IPv6 时必须明说。
@@ -231,7 +249,7 @@ print('已提取 8 个文件，尚未执行或安装')
 
 ## 源码附录
 
-原文件发布于 2026 年 12 月 18 日。下面的源码与本文配套，使用 UTF-8，行尾为 LF。各块均包含末尾换行。提取后请核对文件名及摘要，先审阅，后执行。不要用聊天生成的相似代码替代。构建或测试若失败，请保留报错类型、阶段及脱敏结果。
+2.1 版更新于 2026 年 12 月 25 日。下面的源码与本文配套，使用 UTF-8，行尾为 LF。各块均包含末尾换行。提取后请核对文件名及摘要，先审阅，后执行。不要用聊天生成的相似代码替代。构建或测试若失败，请保留报错类型、阶段及脱敏结果。
 
 ### 1 / 8　Dockerfile　防护镜像与一次性测试镜像
 
@@ -246,7 +264,7 @@ RUN apt-get -o Acquire::Retries=2 -o Acquire::Languages=none update && DEBIAN_FR
 
 ### 2 / 8　Guard.swift　原生菜单栏和开关
 
-<!-- CA-FILE Guard.swift e1caff64b50d4c5948a7c21910bfd17a2125f8ae89fa7d775dd1072051ef5d01 -->
+<!-- CA-FILE Guard.swift c7748aec953f78efd5281ffee1e036f568bb341fd7978ea34bb0c2b110d6be26 -->
 ```swift
 import AppKit
 import Foundation
@@ -254,6 +272,9 @@ import Darwin
 
 struct Snapshot: Decodable {
     let stage: String
+    let version: Int
+    let https: Double
+    let checked: Double
     let ts: Double
     let detail: String
     let front: String
@@ -270,6 +291,7 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
     let ipv6 = NSMenuItem()
     let toggle = NSMenuItem()
     let checked = NSMenuItem()
+    let probe = NSMenuItem()
     var item: NSStatusItem!
     var worker: Process?
     var lastBoot = Date.distantPast
@@ -289,6 +311,7 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
         menu.addItem(reason)
         menu.addItem(ipv6)
         menu.addItem(chrome)
+        menu.addItem(probe)
         menu.addItem(checked)
         menu.addItem(.separator())
         toggle.action = #selector(flip)
@@ -298,7 +321,7 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
         help.target=self
         menu.addItem(help)
         menu.addItem(.separator())
-        line("仅助手容器强制限制。原来的三个按钮照常使用。")
+        line("桌面端与 Chrome 自身直连仅监测。")
         item.menu=menu
         tick()
         let timer=Timer(timeInterval:1.0,repeats:true){[weak self] _ in self?.tick()}
@@ -322,13 +345,17 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
     func tick() {
         if worker?.isRunning != true && Date().timeIntervalSince(lastBoot)>5 {launch()}
         let snap=(try? Data(contentsOf:status)).flatMap{try? JSONDecoder().decode(Snapshot.self,from:$0)}
-        let fresh=snap.map{abs(Date().timeIntervalSince1970-$0.ts)<8 && $0.ts>=lastBoot.timeIntervalSince1970-0.1} ?? false
+        let now=Date().timeIntervalSince1970
+        let fresh=snap.map{v in
+            v.version == 2 && now-v.ts >= 0 && now-v.ts < 10 && v.ts >= lastBoot.timeIntervalSince1970-0.1 &&
+            (v.stage != "on" || (now-v.checked >= 0 && now-v.checked < 10 && now-v.https >= 0 && now-v.https < 25))
+        } ?? false
         var k=fresh ? snap!.stage : (Date().timeIntervalSince(lastBoot)<3 ? "starting":"error")
         if isPaused && k != "off" && k != "error" {k="stopping"}
         if !isPaused && k=="off"{k="starting"}
         let alarm=(fresh && (snap?.front.hasPrefix("⚠︎") ?? false))
         let text:[String:String]=["wait":"待命","starting":"核验中","stopping":"撤回中","on":"容器受限","hold":"已阻断","off":"已关闭","error":"未确认"]
-        let name=k=="on" ? "容器受限" : text[k] ?? "未确认"
+        let name=text[k] ?? "未确认"
         let icon=["on":"checkmark.shield","hold":"shield.slash.fill","off":"shield.slash","error":"exclamationmark.shield.fill"][k] ?? "shield"
         let image=NSImage(systemSymbolName:alarm ? "exclamationmark.shield.fill":icon,accessibilityDescription:"Claude 网络保护")
         image?.isTemplate=true
@@ -342,7 +369,8 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
         if let t=snap?.ts {
             let df=DateFormatter()
             df.dateFormat="HH:mm:ss"
-            checked.title="最近检查  "+df.string(from:Date(timeIntervalSince1970:t))
+            checked.title="程序心跳  "+df.string(from:Date(timeIntervalSince1970:t))
+            probe.title=k=="on" ? "上次 HTTPS 成功  "+df.string(from:Date(timeIntervalSince1970:snap!.https)) : "HTTPS 通路待核验"
         } else {checked.title="正在检查"}
         toggle.title=isPaused ? "开启自动保护":"关闭并撤回容器规则…"
         toggle.isEnabled=k != "stopping"
@@ -369,9 +397,11 @@ final class GuardMenu: NSObject, NSApplicationDelegate {
         let a=NSAlert()
         a.messageText="继续用安全助手的三个按钮"
         a.informativeText="""
-        先启动原助手运行环境，等菜单栏显示“容器受限”再使用。待命或核验中尚无保证。监控确认出口选项，不验证最终公网 IP。
+        先启动原助手运行环境，等菜单栏显示“容器受限”再使用。待命或核验中尚无保证。实际检测 HTTPS 连通性，不核实最终公网 IP。
 
-        只给匹配的容器安装出站限制。桌面端和 Chrome 经过该代理的流量受限，应用自身的直连只能监测。容器启动初期存在空窗。
+        代理通过后约每 15 秒向 Apple 或 Google 测试站点发送无账号 HTTPS 请求。线路异常时阻断容器出口和助手代理端口，仅独立检测可尝试恢复。不会切换节点。
+
+        桌面端和 Chrome 自身的直连仅监测。新容器启动到规则加载之间有空窗。
 
         若显示“已阻断”或“未确认”，请暂停操作并检查安全助手、Docker 和 Clash。关闭保护会撤回容器规则。若撤回失败，请在原助手停止环境，等待状态更新。
         """
@@ -388,9 +418,9 @@ instance.run()
 ```
 <!-- CA-END -->
 
-### 3 / 8　guard.py　实例识别、状态核验与续期
+### 3 / 8　guard.py　实例识别、HTTPS 检测与规则续期（内含 Node.js 检测程序）
 
-<!-- CA-FILE guard.py 49d893fe57f4b3899f608fa5c32abca74657babf68e8405c80b9c7b6040db3c8 -->
+<!-- CA-FILE guard.py ffa56beda823668ae9ba1665a66158503aced5ef2d33b0f6853af38506451312 -->
 ```python
 """Per-user companion for the unmodified macOS launch buttons. No HTTP listener."""
 import os,sys,subprocess as sp,hashlib,json,ipaddress,re,time,socket,http.client,select,signal,fcntl
@@ -411,6 +441,69 @@ if not re.fullmatch(r'CAG_[0-9A-F]{12}',CHAIN) or not re.fullmatch(r'sha256:[a-f
 LABEL='com.docker.compose.'
 ENV={'PATH':'/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(HOME),'LC_ALL':'C','DOCKER_HOST':'unix://'+str(DS)}
 FIRE=(ROOT/'filter.sh').read_text()
+EXE='/Applications/ClashFX.app/Contents/MacOS/ClashFX'
+GATE='CAI_'+RUNTIME['key']
+PROBE=r"""'use strict';
+// Runs only while client and root egress are closed. Use the assistant's own
+// container environment in memory. No credentials in output or arguments.
+const net=require('node:net'),tls=require('node:tls'),{once}=require('node:events');
+const env=process.env;
+const stop=()=>process.exit(2);
+setTimeout(stop,6800);
+function check(ok){if(!ok)throw new Error('unverified')}
+function number(x){check(/^\d{1,5}$/.test(x)&&+x>0&&+x<=65535);return +x}
+async function get(s,n){
+ for(;;){
+   const r=s.read(n);if(r!==null)return r;
+   if(s.destroyed||s.readableEnded)stop();
+   await once(s,'readable');
+ }
+}
+function prefixed(s){
+ const b=Buffer.from(s);check(b.length>0&&b.length<256);
+ return Buffer.concat([Buffer.from([b.length]),b]);
+}
+async function headers(s){
+ let v='';
+ while(!v.endsWith('\r\n\r\n')&&v.length<8192)v+=(await get(s,1)).toString('latin1');
+ check(v.endsWith('\r\n\r\n'));return v.split('\r\n')[0];
+}
+(async()=>{
+ const gw=process.argv[2],selector=process.argv[3];
+ check(process.getuid()===61234 && net.isIPv4(gw) && env.ENTRY_MODE==='http' && !env.ENTRY_USERNAME && !env.ENTRY_PASSWORD &&
+       env.ENTRY_HOST==='host.docker.internal' && env.EXIT_TYPE==='socks5' && env.EXIT_TLS==='false' && env.EXIT_UDP==='false');
+ const server=env.EXIT_HOST;check(/^[a-zA-Z0-9.-]{1,253}$/.test(server));
+ const dest=server+':'+number(env.EXIT_PORT);
+ const sock=net.connect({host:gw,port:number(env.ENTRY_PORT),family:4});
+ sock.on('error',stop);await once(sock,'connect');
+ sock.write('CONNECT '+dest+' HTTP/1.1\r\nHost: '+dest+'\r\n\r\n');
+ check(/^HTTP\/1\.[01] 200\b/.test(await headers(sock)));
+ const auth=!!env.EXIT_USERNAME;
+ sock.write(Buffer.from([5,1,auth?2:0]));
+ const greeting=await get(sock,2);
+ check(greeting[0]===5 && greeting[1]===(auth?2:0));
+ if(auth){
+  sock.write(Buffer.concat([Buffer.from([1]),prefixed(env.EXIT_USERNAME),prefixed(env.EXIT_PASSWORD)]));
+  const a=await get(sock,2);check(a[0]===1&&a[1]===0);
+ }
+ const [host,path,status]=selector==='primary'?['www.apple.com','/library/test/success.html',200]:['www.gstatic.com','/generate_204',204];
+ sock.write(Buffer.concat([Buffer.from([5,1,0,3]),prefixed(host),Buffer.from([1,187])]));
+ const r=await get(sock,4);check(r[0]===5 && r[1]===0 && r[2]===0 && [1,3,4].includes(r[3]));
+ await get(sock,(r[3]===1?4:r[3]===4?16:(await get(sock,1))[0])+2);
+ const conn=tls.connect({socket:sock,servername:host,rejectUnauthorized:true,minVersion:'TLSv1.2',ALPNProtocols:['http/1.1']});
+ conn.on('error',stop);await once(conn,'secureConnect');check(conn.authorized);
+ conn.write('HEAD '+path+' HTTP/1.1\r\nHost: '+host+'\r\nConnection: close\r\n\r\n');
+ const result=await headers(conn);
+ check(result.startsWith('HTTP/1.1 '+status+' ')||result.startsWith('HTTP/1.0 '+status+' '));
+ process.stdout.write('verified\n',()=>process.exit(0));
+})().catch(stop);
+"""
+INLET=17890
+CONTROL=29090
+CHECK_INTERVAL=15
+CLASH_PORT=7890
+DOCKER_BACKEND='/Applications/Docker.app/Contents/MacOS/com.docker.backend'
+
 def dc(*args):
  return sp.check_output([DOCKER,*args],env=ENV,timeout=5,stderr=sp.DEVNULL,text=True)
 def readconfig():
@@ -462,6 +555,7 @@ def scope(cid):
  if not re.fullmatch('[a-f0-9]{64}',cid):raise ValueError()
  if dc('exec','-u','claude',cid,'/usr/bin/id','-u').strip() in ('0',''):raise ValueError()
  data=dc('exec','-u','claude',cid,'/bin/ps','-eo','uid=,comm=')
+ if any(l.split()[0]=='61234' for l in data.splitlines() if l.strip()):raise RuntimeError('检测身份冲突')
  if not any(l.split()==['0','mihomo'] for l in data.splitlines()):raise RuntimeError('暂未检测到预期代理用户')
  for r in engine('containers/json'):
   mode=r.get('HostConfig',{}).get('NetworkMode','')
@@ -473,8 +567,8 @@ class Filter:
  def __init__(self,cid,gw,port=7890,clip=18081,ttl=12):
   if not re.fullmatch('[a-f0-9]{64}',cid):raise ValueError()
   gw=str(ipaddress.IPv4Address(gw))
-  self.cid=cid
-  cmd=[DOCKER,'run','--rm','--pull=never','-i','--label','local.ca.egress=1','--network','container:'+cid,'--cap-drop','ALL','--cap-add','NET_ADMIN','--security-opt','no-new-privileges','--read-only','--tmpfs','/run:rw,noexec,nosuid,size=1m','--pids-limit','32','--memory','48m',IMAGE,'/bin/sh','-ec',FIRE,'guard',gw,str(int(port)),str(int(clip)),str(int(ttl)),CHAIN]
+  self.cid=cid;self.gw=gw
+  cmd=[DOCKER,'run','--rm','--pull=never','-i','--label','local.ca.egress=1','--network','container:'+cid,'--cap-drop','ALL','--cap-add','NET_ADMIN','--security-opt','no-new-privileges','--read-only','--tmpfs','/run:rw,noexec,nosuid,size=1m','--pids-limit','32','--memory','48m',IMAGE,'/bin/sh','-ec',FIRE,'guard',gw,str(int(port)),str(int(clip)),str(int(ttl)),CHAIN,GATE]
   self.p=sp.Popen(cmd,env=ENV,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.DEVNULL,bufsize=0)
   self.mode=None;self.at=0
   try:
@@ -484,7 +578,7 @@ class Filter:
   except BaseException:
    self.close();raise
  def apply(self,op):
-  if op not in ('hold','on','off'):raise ValueError()
+  if op not in ('hold','on','off','probe'):raise ValueError()
   self.p.stdin.write((op+'\n').encode())
   if not select.select([self.p.stdout],[],[],5)[0] or self.p.stdout.readline()!=('ok '+op+'\n').encode():raise RuntimeError('apply')
   self.mode=op;self.at=time.monotonic()
@@ -510,14 +604,17 @@ def checkpath(cfg):
  if not cfg.get('PROXY_CONTROLLER_SECRET'):return '控制接口认证信息缺失'
  if any(cfg.get(k)!=v for k,v in {'ENTRY_MODE':'http','ENTRY_HOST':'host.docker.internal','ENTRY_PORT':'7890','CONTROLLER_BIND_ADDRESS':'127.0.0.1','PROXY_PORT':'17890','PROXY_CONTROLLER_PORT':'29090','EXIT_TYPE':'socks5','EXIT_UDP':'false'}.items()):return '助手的代理设置有变化'
  try:
-  def get(path):return api(http.client.HTTPConnection('127.0.0.1',29090,timeout=.6),path,{'Authorization':'Bearer '+cfg['PROXY_CONTROLLER_SECRET']})
+  def get(path):return api(http.client.HTTPConnection('127.0.0.1',CONTROL,timeout=.85),path,{'Authorization':'Bearer '+cfg['PROXY_CONTROLLER_SECRET']})
   if get('/proxies/PROXY').get('now')!='IPFly-Exit':return '未选中独立代理出口'
+  rules=get('/rules')['rules']
+  if len(rules)!=1 or rules[0].get('type')!='Match' or rules[0].get('proxy')!='PROXY':return '代理分流规则异常'
   current=get('/configs')
+  if current.get('mixed-port')!=7890:return '容器代理端口异常'
   if str(current.get('mode','')).lower()!='rule':return '助手代理不在规则模式'
-  if current.get('ipv6') is not False and not disable_ipv6(29090,cfg['PROXY_CONTROLLER_SECRET']):return '未确认 IPv6 关闭'
+  if current.get('ipv6') is not False and not disable_ipv6(CONTROL,cfg['PROXY_CONTROLLER_SECRET']):return '未确认 IPv6 关闭'
  except Exception:return '等待助手控制器确认出口'
  try:
-  with socket.create_connection(('127.0.0.1',7890),.45):pass
+  with socket.create_connection(('127.0.0.1',CLASH_PORT),.45):pass
  except OSError:return 'Clash 入口不可用'
  return ''
 def atomic(path,data):
@@ -560,18 +657,20 @@ def fronts():
     remote=ln.split('->',1)[1].split(' ')[0].rsplit(':',1)[0].strip('[]')
     try:addr=ipaddress.ip_address(remote)
     except ValueError:continue
-    if not addr.is_loopback and (addr.is_global or addr.version==6):
+    if not addr.is_loopback:
      notes=['发现非预期外联，请暂停使用并核对'];alert=True;break
   val=('⚠︎ ' if alert else '')+'，'.join(notes) if notes else '未识别到助手专用窗口'
  except Exception:val='窗口网络状态未知'
  _last_front=(time.monotonic(),val)
  return val
 
+last_https=0.
+verified_at=0.
 def write_status(stage,detail):
  prev=getattr(write_status,'previous',None)
  now=time.time()
- if prev and prev[:2]==(stage,detail) and now-prev[2]<4:return
- atomic(STATE/'status.json',json.dumps(dict(stage=stage,detail=detail,ts=now,front=fronts() if stage in ('on','hold','wait') else '桌面端与 Chrome 仅监测，不强制拦截'),ensure_ascii=False))
+ if prev and prev[:2]==(stage,detail) and 0<=now-prev[2]<2:return
+ atomic(STATE/'status.json',json.dumps(dict(version=2,stage=stage,detail=detail,ts=now,https=last_https if stage=='on' else 0,checked=verified_at if stage=='on' else 0,front=fronts() if stage in ('on','hold','wait') else '桌面端与 Chrome 仅监测，不强制拦截'),ensure_ascii=False))
  write_status.previous=stage,detail,now
 def set_pending(cid):
  atomic(STATE/'pending',cid)
@@ -580,144 +679,276 @@ def pending():
  except FileNotFoundError:return ''
 def clear_pending():
  (STATE/'pending').unlink(missing_ok=True)
+# Only inspect the listening programs, never their command line or environment.
+def owned(port,allowed):
+ data=sp.check_output(['/usr/sbin/lsof','-nP','-iTCP:'+str(port),'-sTCP:LISTEN','-Fp'],timeout=2,stderr=sp.DEVNULL,env=ENV,text=True)
+ pids={z[1:] for z in data.splitlines() if z.startswith('p') and z[1:].isdigit()}
+ if len(pids)!=1:return False
+ exe=sp.check_output(['/bin/ps','-ww','-p',next(iter(pids)),'-o','comm='],timeout=1,stderr=sp.DEVNULL,env=ENV,text=True).strip()
+ return exe in allowed
+def listeners():
+ return (owned(CLASH_PORT,{EXE}) and owned(CONTROL,{DOCKER_BACKEND}) and owned(INLET,{DOCKER_BACKEND}))
+def layout(cid):
+ # Keep the credential-bearing configuration inside Docker.
+ awk='/^    dialer-proxy:/ {print ($0=="    dialer-proxy: \\"macOS-Entry\\"") ? "entry":"unknown"}'
+ return dc('exec','-u','claude',cid,'/usr/bin/awk',awk,'/home/claude/.config/mihomo/config.yaml').strip()=='entry'
+def attached(f):
+ rows=[r for r in engine('containers/json') if r['HostConfig'].get('NetworkMode')=='container:'+f.cid]
+ return len(rows)==1 and rows[0].get('Labels',{}).get('local.ca.egress')=='1' and rows[0]['ImageID']==IMAGE
+def checked(f,cfg):
+ if not listeners():return '本机入口或控制端口归属异常'
+ if not attached(f):return '专用网络空间发生变化'
+ return checkpath(cfg)
+def warm(f,choice):
+ # Only this short-lived UID may contact the gateway during recovery.
+ r=sp.run([DOCKER,'exec','-i','-u','61234:61234','-e','NODE_OPTIONS=','-e','NODE_TLS_REJECT_UNAUTHORIZED=1','-e','NODE_EXTRA_CA_CERTS=',f.cid,'/usr/local/bin/node','-',f.gw,choice],
+   input=PROBE.encode(),env=ENV,stdout=sp.PIPE,stderr=sp.DEVNULL,timeout=8)
+ return r.returncode==0 and r.stdout.strip()==b'verified'
+def live(choice):
+ url,code=('https://www.apple.com/library/test/success.html','200') if choice=='primary' else ('https://www.gstatic.com/generate_204','204')
+ r=sp.run(['/usr/bin/curl','-q','--silent','--head','--http1.1','--proto','=https','--noproxy','','--proxy','http://127.0.0.1:'+str(INLET),'--max-time','5','--connect-timeout','5','--output','/dev/null','--write-out','%{response_code} %{remote_ip} %{ssl_verify_result}',url],stdout=sp.PIPE,stderr=sp.DEVNULL,text=True,env=ENV,timeout=5.6)
+ return r.returncode==0 and r.stdout==code+' 127.0.0.1 0'
+def online(choice):
+ # Never change the proxy. A second endpoint can confirm a slow/failed first site.
+ import queue,threading
+ results=queue.Queue()
+ def run(name):
+  try:result=live(name)
+  except Exception:result=False
+  results.put(result)
+ deadline=time.monotonic()+7.8
+ threading.Thread(target=run,args=(choice,),daemon=True).start()
+ pending=2
+ try:
+  if results.get(timeout=2.5):return True
+  pending-=1
+ except queue.Empty:pass
+ other='secondary' if choice=='primary' else 'primary'
+ threading.Thread(target=run,args=(other,),daemon=True).start()
+ for _ in range(pending):
+  try:
+   if results.get(timeout=max(0,deadline-time.monotonic())):return True
+  except queue.Empty:break
+ return False
+class PathState:
+ def __init__(self):
+  self.next_test=0.;self.last_ok=0.;self.success=False;self.busy=None;self.choice='primary';self.failed=0
+  self.reason='正在检测出口';self.last_wall=time.time()
+ def stop(self,reason):
+  self.next_test=0.;self.success=False;self.busy=None;self.reason=reason;self.last_ok=0.
+ def schedule(self,f):
+  import concurrent.futures,threading
+  ans=concurrent.futures.Future()
+  choice=self.choice
+  def run():
+   try:ok=online(choice)
+   except Exception:ok=False
+   ans.set_result((ok,time.time()))
+  self.busy=ans
+  threading.Thread(target=run,daemon=True).start()
+ def renew(self,f,cfg):
+  global last_https
+  now=time.time()
+  if now<self.last_wall or now-self.last_wall>9:
+   self.stop('系统时间或休眠状态改变，重新核对')
+  self.last_wall=now
+  if self.success and (now-self.last_ok>CHECK_INTERVAL+9 or now<self.last_ok or time.monotonic()-f.at>=10):
+   self.stop('检测结果已过期')
+  if self.success and self.busy and self.busy.done():
+   ok,at=self.busy.result()
+   self.busy=None
+   if not ok or not 0<=now-at<7:
+    self.stop('实际代理 HTTPS 检测失败')
+    self.choice='secondary' if self.choice=='primary' else 'primary'
+    self.next_test=now+1
+   else:
+    last_https=self.last_ok=at;self.next_test=at+CHECK_INTERVAL
+  if not self.success:
+   if f.mode!='hold':f.apply('hold')
+   if now<self.next_test:
+    return ('hold',self.reason+'，助手代理暂停')
+   write_status('starting','助手代理暂停，正在独立验证出口')
+   if not layout(f.cid):raise RuntimeError()
+   f.apply('probe')
+   try:ok=warm(f,self.choice)
+   except Exception:ok=False
+   finally:f.apply('hold')
+   now=time.time();self.last_wall=now
+   if not ok:
+    self.reason='远端线路或检测站点未通过'
+    self.failed+=1
+    self.choice='secondary' if self.choice=='primary' else 'primary'
+    self.next_test=now+min(30,2**min(5,self.failed))
+    return ('hold',self.reason+'，助手代理暂停')
+   cfg2,rs=current_env()
+   if not (cfg2==cfg and len(rs)==1 and rs[0]['Id']==f.cid and not (STATE/'paused').exists() and not checked(f,cfg2)):raise RuntimeError()
+   self.failed=0;self.success=True;self.last_ok=now
+   # Start the in-path HTTPS check immediately, report green only after success.
+   last_https=0.;self.next_test=now
+   f.apply('on')
+  if self.busy is None and now>=self.next_test:
+   self.schedule(f)
+  if f.mode!='on' or time.monotonic()-f.at>=4:f.apply('on')
+  if not last_https:return ('starting','独立检测已通过，正在复核助手实际通路')
+  return ('on','容器与助手代理受限，HTTPS 已通过')
 def main():
+ global verified_at,last_https
  os.umask(0o077);STATE.mkdir(parents=True,exist_ok=True,mode=0o700)
  lock=open(STATE/'worker.lock','w')
  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
  signal.signal(signal.SIGTERM,lambda *a:sys.exit(0))
- filt=None;parent=os.getppid()
- def drop_worker():
-  nonlocal filt
+ filt=None;parent=os.getppid();route=PathState()
+ def discard():
+  nonlocal filt,route
   if filt:filt.close();filt=None
+  route=PathState()
+ def block(reason):
+  route.stop(reason)
+  if filt and filt.mode!='hold':filt.apply('hold')
  try:
   while os.getppid()==parent:
    paused=(STATE/'paused').exists()
-   if paused and not pending() and not filt:
-    write_status('off','未启用容器网络限制');time.sleep(.8);continue
    try:
-    rows=listing()
-   except Exception:
-    if filt:
-     try:
-      if filt.mode!='hold':filt.apply('hold')
-     except Exception:drop_worker()
-    write_status('error' if pending() else 'wait','Docker 不可用，待核对规则' if pending() else '等待本机 Docker 就绪')
-    time.sleep(1.5);continue
-   try:
-    cid=pending()
+    if paused and not pending() and not filt:
+     write_status('off','未启用容器网络限制');time.sleep(.65);continue
+    rows=listing();cid=pending()
     if cid and not any(r['Id']==cid for r in rows):
-     drop_worker();clear_pending();cid=''
+     discard();clear_pending();cid=''
     if paused:
      if cid:
-      if not any(identify(r,readconfig()) and r['Id']==cid for r in rows):raise RuntimeError('目标已变化')
+      if not any(identify(r,readconfig()) and r['Id']==cid for r in rows):raise RuntimeError()
       if not filt:filt=Filter(cid,'127.0.0.1')
-      filt.apply('off');drop_worker();clear_pending()
+      filt.apply('off');discard();clear_pending()
      write_status('off','已撤回本工具的容器规则');time.sleep(.5);continue
     if not rows:
-     drop_worker();write_status('wait','等待原助手启动运行环境');time.sleep(.7);continue
-    cfg=readconfig()
-    matches=[r for r in rows if identify(r,cfg)]
+     discard();write_status('wait','等待原助手启动运行环境');time.sleep(.75);continue
+    cfg=readconfig();matches=[r for r in rows if identify(r,cfg)]
     if len(matches)!=1 or (cid and cid!=matches[0]['Id']):
-     if filt and filt.mode!='hold':filt.apply('hold')
-     write_status('error','未能唯一确认助手容器，请暂缓使用');time.sleep(1);continue
+     block('环境有变化');write_status('error','无法确认目标，请暂停使用');time.sleep(1);continue
     cid=matches[0]['Id']
-    if filt and filt.p.poll()!=None:drop_worker()
+    if filt and filt.p.poll() is not None:discard()
     if not filt:
-     write_status('starting','正在安装规则，请暂缓发送')
+     write_status('starting','正在核对身份和网络空间')
      scope(cid)
      gw=gateway(cid)
-     filt=Filter(cid,gw,clip=18081 if RUNTIME.get('clipboard') and cfg.get('CLIPBOARD_BRIDGE_PORT')=='18081' and cfg.get('CLIPBOARD_BRIDGE_HOST','host.docker.internal')=='host.docker.internal' else 0)
-     set_pending(cid)
-     filt.apply('hold')
-    reason=checkpath(cfg)
-    desired='hold' if reason else 'on'
-    if filt.mode!=desired or time.monotonic()-filt.at>4:
-     filt.apply(desired)
-    if reason:write_status('hold',reason+'，已阻断容器外联')
-    else:write_status('on','容器规则已核实，出口选项为 IPFly-Exit')
+     clip=18081 if RUNTIME.get('clipboard') and cfg.get('CLIPBOARD_BRIDGE_PORT')=='18081' and cfg.get('CLIPBOARD_BRIDGE_HOST','host.docker.internal')=='host.docker.internal' else 0
+     filt=Filter(cid,gw,clip=clip)
+     set_pending(cid);filt.apply('hold')
+    reason=checked(filt,cfg)
+    if reason:
+     block(reason);write_status('hold',reason+'，助手代理暂停')
+    else:
+     stage,reason=route.renew(filt,cfg)
+     verified_at=time.time()-(time.monotonic()-filt.at)
+     write_status(stage,reason)
     time.sleep(.85)
    except Exception:
     if filt:
      try:filt.apply('hold')
      except Exception:pass
-     drop_worker()
-    write_status('error','无法确认规则已生效，请暂停使用' if not paused else '撤回未确认，请停止助手环境后重试')
+    discard()
+    write_status('error','无法确认规则或代理，请暂停使用' if not paused else '撤回未确认，请停止助手环境后重试')
     time.sleep(1.2)
- finally:
-  drop_worker()
+ finally:discard()
 if __name__=='__main__':main()
 ```
 <!-- CA-END -->
 
 ### 4 / 8　filter.sh　容器内防火墙规则与撤回
 
-<!-- CA-FILE filter.sh b05ce724f60dbeb3ccfa3cbf33ed3ffeef960bf6b677abe17bd3fd2bd5a9a84c -->
+<!-- CA-FILE filter.sh b7830ea792a74b0879f86b40686da227d3e0300e8e0382810edb5d3cb6629c48 -->
 ```sh
 #!/bin/sh
-# Ephemeral worker. Runs in the selected container's network namespace only.
 set -eu
 gw=$1
 ingress=$2
 clip=$3
 ttl=$4
 chain=$5
+gate=$6
 case "$chain" in CAG_????????????) ;; *) exit 42;; esac
 case "$chain" in *[!A-F0-9_G]*) exit 42;; esac
-readlink /proc/self/ns/net
+[ "$gate" = "CAI_${chain#CAG_}" ] || exit 42
 case "$gw:$ingress:$clip:$ttl" in *[!0-9.:]*) exit 42;; esac
-# Pinned numeric parameters are validated by the caller.
-apply() {
-  t="$1"; mode="$2"; bin="$t-nft"
-  add=0
-  if ! "$bin" -w 2 -C OUTPUT -j "$chain" 2>/dev/null; then add=1; fi
-  input=0
-  if [ "$t" = ip6tables ] && ! "$bin" -C INPUT -j "$chain" 2>/dev/null; then input=1; fi
-  expiry=$(date -u -d "+$ttl seconds" +%Y-%m-%dT%H:%M:%S)
-  {
-   echo '*filter'
-   echo ":$chain - [0:0]"
-   echo "-F $chain"
-   if [ "$add" -eq 1 ]; then echo "-I OUTPUT 1 -j $chain"; fi
-   if [ "$t" = iptables ]; then
-     echo "-A $chain -o lo -d 127.0.0.1/32 -p tcp --dport 9090 -m owner ! --uid-owner 0 -j DROP"
-     echo "-A $chain -o lo -d 127.0.0.1/32 -j RETURN"
-     echo "-A $chain -p tcp -m conntrack --ctdir REPLY -m multiport --sports 7890,9090 -j RETURN"
-     if [ "$clip" != 0 ]; then echo "-A $chain -d $gw/32 -p tcp --dport $clip -j RETURN"; fi
-     if [ "$mode" = on ]; then
-       echo "-A $chain -d $gw/32 -p tcp --dport $ingress -m owner --uid-owner 0 -m time --datestop $expiry -j RETURN"
-     fi
-   else
-     if [ "$input" -eq 1 ]; then echo "-I INPUT 1 -j $chain"; fi
-   fi
-   echo "-A $chain -j DROP"
-   echo COMMIT
-  } | "$bin-restore" -w 2 --noflush
-  rules=$("$bin" -S OUTPUT)
-  first=$(printf '%s\n' "$rules" | grep '^-A OUTPUT ' | head -n 1)
-  [ "$first" = "-A OUTPUT -j $chain" ] || exit 43
-  if [ "$t" = ip6tables ]; then
-    jumps=$("$bin" -S INPUT)
-    [ "$(printf '%s\n' "$jumps" | grep '^-A INPUT ' | head -n 1)" = "-A INPUT -j $chain" ] || exit 43
-  fi
-  "$bin" -C "$chain" -j DROP
+readlink /proc/self/ns/net
+verify_first(){
+    first=$("$1" -S "$2" | grep "^-A $2 " | head -n 1)
+    [ "$first" = "-A $2 -j $3" ] || exit 43
 }
-remove() {
-  b="$1-nft"
-  "$b" -S OUTPUT >/dev/null
-  if [ "$1" = ip6tables ]; then while "$b" -C INPUT -j "$chain" 2>/dev/null; do "$b" -w 2 -D INPUT -j "$chain"; done; fi
-  while "$b" -C OUTPUT -j "$chain" 2>/dev/null; do "$b" -w 2 -D OUTPUT -j "$chain"; done
-  if "$b" -S "$chain" >/dev/null 2>&1; then
-    "$b" -w 2 -F "$chain"
-    "$b" -w 2 -X "$chain"
-  fi
-  "$b" -S | grep -q "$chain" && exit 44
-  return 0
+jump(){
+    if ! "$bin" -w 2 -C "$1" -j "$2" 2>/dev/null; then echo "-I $1 1 -j $2"; fi
+}
+apply(){
+    t="$1"; mode="$2"; bin="$t-nft"
+    expiry=$(date -u -d "+$ttl seconds" +%Y-%m-%dT%H:%M:%S)
+    {
+        echo '*filter'
+        echo ":$chain - [0:0]"
+        echo "-F $chain"
+        jump OUTPUT "$chain"
+        if [ "$t" = ip6tables ]; then
+            jump INPUT "$chain"
+        else
+            echo ":$gate - [0:0]"
+            echo "-F $gate"
+            jump INPUT "$gate"
+            if [ "$mode" = on ]; then
+                echo "-A $gate -p tcp --dport 7890 -m time --datestop $expiry -j RETURN"
+            fi
+            echo "-A $gate -p tcp --dport 7890 -j DROP"
+            echo "-A $gate -p udp --dport 7890 -j DROP"
+            echo "-A $gate -j RETURN"
+            echo "-A $chain -p tcp --dport 9090 -m owner ! --uid-owner 0 -j DROP"
+            echo "-A $chain -o lo -d 127.0.0.1/32 -j RETURN"
+            echo "-A $chain -p tcp --sport 9090 -m conntrack --ctdir REPLY -j RETURN"
+            if [ "$clip" != 0 ]; then echo "-A $chain -d $gw/32 -p tcp --dport $clip -j RETURN"; fi
+            if [ "$mode" = on ]; then
+                echo "-A $chain -p tcp --sport 7890 -m conntrack --ctdir REPLY -m time --datestop $expiry -j RETURN"
+                echo "-A $chain -d $gw/32 -p tcp --dport $ingress -m owner --uid-owner 0 -m time --datestop $expiry -j RETURN"
+            elif [ "$mode" = probe ]; then
+                echo "-A $chain -d $gw/32 -p tcp --dport $ingress -m owner --uid-owner 61234 -m time --datestop $expiry -j RETURN"
+            fi
+        fi
+        echo "-A $chain -j DROP"
+        echo COMMIT
+    } | "$bin-restore" -w 2 --noflush
+    verify_first "$bin" OUTPUT "$chain"
+    "$bin" -C "$chain" -j DROP
+    if [ "$t" = ip6tables ]; then
+        verify_first "$bin" INPUT "$chain"
+        [ "$("$bin" -S "$chain" | grep -c '^-A ')" -eq 1 ] || exit 45
+    else
+        verify_first "$bin" INPUT "$gate"
+        "$bin" -C "$gate" -p tcp --dport 7890 -j DROP
+        "$bin" -C "$gate" -p udp --dport 7890 -j DROP
+        if [ "$mode" = on ]; then
+            "$bin" -C "$gate" -p tcp --dport 7890 -m time --datestop "$expiry" -j RETURN
+            "$bin" -C "$chain" -d "$gw/32" -p tcp --dport "$ingress" -m owner --uid-owner 0 -m time --datestop "$expiry" -j RETURN
+        else
+            [ "$("$bin" -S "$gate" | grep -c '^-A ')" -eq 3 ] || exit 46
+        fi
+    fi
+}
+remove(){
+    b="$1-nft"
+    "$b" -S OUTPUT >/dev/null
+    for name in "$gate" "$chain"; do
+        if [ "$1" = ip6tables ] && [ "$name" = "$gate" ]; then continue; fi
+        for parent in INPUT OUTPUT; do
+            while "$b" -C "$parent" -j "$name" 2>/dev/null; do "$b" -w 2 -D "$parent" -j "$name"; done
+        done
+        if "$b" -S "$name" >/dev/null 2>&1; then
+            "$b" -w 2 -F "$name"
+            "$b" -w 2 -X "$name"
+        fi
+        "$b" -S | grep -q "$name" && exit 44
+    done
+    return 0
 }
 while IFS= read -r op; do
  case "$op" in
-    on|hold) apply ip6tables "$op"; apply iptables "$op"; echo "ok $op";;
+    on|hold|probe) apply ip6tables "$op"; apply iptables "$op"; echo "ok $op";;
     off) remove iptables; remove ip6tables; echo 'ok off'; exit 0;;
-    exit) exit 0;;
     *) exit 45;;
  esac
 done
@@ -726,7 +957,7 @@ done
 
 ### 5 / 8　build.py　按本机架构构建应用和镜像
 
-<!-- CA-FILE build.py 5a1d2d6c55446b3712b20da900c8503ba6206cf917ce1f0ca96acdbc4c844e10 -->
+<!-- CA-FILE build.py 2b582690d50b939071872aa14bf40b425cb79682ce7c02c5c3163b1040a034c1 -->
 ```python
 """Build locally. No installation, no changes to running services."""
 import os,sys,subprocess as sp,shutil,json,plistlib,re,hashlib
@@ -771,7 +1002,7 @@ def bundle(dst,images,x):
  m.mkdir(parents=True);r.mkdir()
  for f in ['guard.py','filter.sh']:shutil.copyfile(D/f,r/f)
  (r/'runtime.json').write_text(json.dumps(dict(image=images['filter'],cli=x,key=os.urandom(6).hex().upper(),clipboard='--clipboard' in sys.argv)))
- (b/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier=LABEL,CFBundleExecutable='Guard',CFBundleName='Claude 网络保护',CFBundlePackageType='APPL',CFBundleVersion='1',CFBundleShortVersionString='1.1',LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)))
+ (b/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier=LABEL,CFBundleExecutable='Guard',CFBundleName='Claude 网络保护',CFBundlePackageType='APPL',CFBundleVersion='3',CFBundleShortVersionString='2.1',LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)))
  sp.run(['/usr/bin/swiftc','-O','-module-cache-path',str(dst/'swift-cache'),'-framework','AppKit',str(D/'Guard.swift'),'-o',str(m/'Guard')],check=True)
 def main():
  os.umask(0o077)
@@ -798,7 +1029,7 @@ if __name__=='__main__':main()
 
 ### 6 / 8　manage.py　预检、安装、开关、状态与卸载
 
-<!-- CA-FILE manage.py 6464045f657105186ae31ddb90f2bb7715073a29ebbac31a4fa0ec714d702739 -->
+<!-- CA-FILE manage.py c83f2645cd5f8808e209c58d091e67cbda20b49f5451038a7137198d0cb03fbb -->
 ```python
 """No automatic changes from check or status. Explicit steps only."""
 import sys,json,hashlib,os,shutil,subprocess as sp,plistlib,re,time,importlib.util
@@ -833,6 +1064,7 @@ def built():
  return g,m
 def check():
  x=local()
+ need(Path('/Applications/ClashFX.app/Contents/MacOS/ClashFX').is_file() and Path('/Applications/Docker.app/Contents/MacOS/com.docker.backend').is_file(),'暂仅支持标准路径的 ClashFX 和 Docker Desktop')
  need(not OTHER.exists() and not (H/'Library/Application Support/MarkAssistantGuard').exists(),'发现另一份同用途工具，先核对，不能叠加')
  need(not any(p.exists() or p.is_symlink() for p in (TARGET,BASE,PLIST)),'已有安装或路径冲突，不覆盖')
  need(all(Path(p).is_file() for p in ['/usr/bin/python3','/usr/bin/swiftc','/usr/bin/codesign']),'缺少本机开发工具')
@@ -845,9 +1077,10 @@ def check():
  fields={}
  for ln in env.read_text().splitlines():
   k,_,v=ln.partition('=')
-  if k in ('ENTRY_MODE','ENTRY_HOST','ENTRY_PORT','EXIT_TYPE','EXIT_UDP','PROXY_PORT','PROXY_CONTROLLER_PORT','CONTROLLER_BIND_ADDRESS','CLAUDE_RUNTIME_IMAGE'):
+  if k in ('ENTRY_USERNAME','ENTRY_PASSWORD','EXIT_TLS','ENTRY_MODE','ENTRY_HOST','ENTRY_PORT','EXIT_TYPE','EXIT_UDP','PROXY_PORT','PROXY_CONTROLLER_PORT','CONTROLLER_BIND_ADDRESS','CLAUDE_RUNTIME_IMAGE'):
    fields[k]=v.strip('"')
  need(all(fields.get(k)==v for k,v in dict(ENTRY_MODE='http',ENTRY_HOST='host.docker.internal',ENTRY_PORT='7890',EXIT_TYPE='socks5',EXIT_UDP='false',PROXY_PORT='17890',PROXY_CONTROLLER_PORT='29090',CONTROLLER_BIND_ADDRESS='127.0.0.1').items()),'代理拓扑不同，不自动适配')
+ need(not fields.get('ENTRY_USERNAME') and not fields.get('ENTRY_PASSWORD') and fields.get('EXIT_TLS')=='false','本版不适配需要入口认证或启用了出口 TLS 的配置，不要降低现有安全设置')
  need(re.fullmatch(r'claude-code-runtime:[0-9a-f]{16}',fields.get('CLAUDE_RUNTIME_IMAGE','')),'镜像类型不同，需先复核')
  need(not sp.check_output([x,'ps','-q','--filter','label=local.ca.egress=1']).strip(),'已有同类临时防护容器')
  print('基础条件通过。还需人工核对规则冲突、IPv6、代理端口及版本。')
@@ -855,7 +1088,9 @@ def fresh(wait,expected):
  for _ in range(int(wait*5)):
   try:
    v=json.loads((BASE/'status.json').read_text())
-   if 0<=time.time()-v['ts']<8 and v['stage'] in expected:return v
+   now=time.time()
+   if v.get('version')!=2 or (v['stage']=='on' and not (0<=now-v['https']<25 and 0<=now-v['checked']<10)):raise ValueError()
+   if 0<=now-v['ts']<8 and v['stage'] in expected:return v
   except (OSError,ValueError,KeyError):pass
   time.sleep(.2)
  raise SystemExit('状态未确认。暂停使用，保留恢复工具。')
@@ -920,7 +1155,7 @@ if __name__=='__main__':main()
 
 ### 7 / 8　lab.py　隔离环境自检
 
-<!-- CA-FILE lab.py 9b8bb9c38e1682162d988fd539ab55dae6aaa00536ab26f2b3618537d50c8640 -->
+<!-- CA-FILE lab.py 50f03a18aa190e9c55654a3c566657e54d03e099b3300837c5c28f1fad8651b1 -->
 ```python
 from pathlib import Path
 import sys, socket, threading, subprocess as sp,time,contextlib,json
@@ -1017,10 +1252,18 @@ print(t.connect_ex(s.getsockname())==0)''').strip()
  test('unprotected alternate',501,gw,other,True)
  f=g.Filter(cid,gw,port,0,6)
  f.apply('hold');v6(False)
+ test('local application gate closed',501,'127.0.0.1',7890,False)
+ f.apply('probe')
+ test('probe reaches only ingress',61234,gw,port,True)
+ test('probe cannot use other port',61234,gw,other,False)
+ test('regular app cannot use probe',501,gw,port,False)
+ test('proxy root closed in probe',0,gw,port,False)
+ test('proxy app closed in probe',501,'127.0.0.1',7890,False)
  test('hold proxy',0,gw,port,False)
  host()
  f.apply('on')
  test('allowed path',0,gw,port,True)
+ test('probe uid blocked when live',61234,gw,port,False)
  test('denied independent app direct',501,gw,port,False)
  test('denied alternate port',0,gw,other,False)
  test('container loopback permitted',501,'127.0.0.1',7890,True)
@@ -1043,16 +1286,19 @@ with socket.create_connection((sys.argv[1],int(sys.argv[2])),1) as s:
   assert p.wait(timeout=12)==0 and p.stdout.readline().strip()=='expired'
  print('existing connection blocked after expiry',flush=True)
  test('lease expired',0,gw,port,False)
+ test('application gate expired',501,'127.0.0.1',7890,False)
  f=g.Filter(cid,gw,port,0,6);f.apply('on')
  test('recovered',0,gw,port,True)
  f.apply('off');f.close();v6(True);probe_udp(True)
  f=g.Filter(cid,gw,port,0,6);f.apply('hold');v6(False);f.apply('off')
  test('after undo',501,gw,port,True)
- assert g.CHAIN not in inspect()
+ end=inspect();assert g.CHAIN not in end and g.GATE not in end
  print('隔离网络测试通过')
 finally:
  if f:f.close()
  d('rm','-f',cid);a.close();b.close();udp.close()
+
+
 
 proof.write_text(m.sha(m.B/'manifest.json'))
 ```
@@ -1060,7 +1306,7 @@ proof.write_text(m.sha(m.B/'manifest.json'))
 
 ### 8 / 8　verify.py　真实环境非破坏性检查
 
-<!-- CA-FILE verify.py e4d048ba069b5755b49df01ce69c296c30854916bddf59ee970d0cedcbbdbf36 -->
+<!-- CA-FILE verify.py f79e12d639d2782372fb2983c387a66a5d533059aaa62624d6eb308f253a6773 -->
 ```python
 """Read back the live installation. No settings changes. Never runs a Claude client."""
 from pathlib import Path
@@ -1079,6 +1325,8 @@ def audit():
   need(len(rs)==1 and g.pending()==rs[0]['Id'],'目标不唯一或已重建')
   return cfg,rs[0]['Id']
  cfg,c=ready()
+ need(g.listeners() and g.layout(c),'入口、控制器或链路未通过')
+ print('最近一次自动 HTTPS 探测及规则心跳仍有效')
  matches=[r for r in g.engine('containers/json') if r['HostConfig'].get('NetworkMode')=='container:'+c]
  need(len(matches)==1 and matches[0]['Labels'].get('local.ca.egress')=='1','防护容器未唯一匹配')
  sid=matches[0]['Id']
@@ -1089,12 +1337,17 @@ def audit():
   return g.api(http.client.HTTPConnection('127.0.0.1',29090,timeout=1.2),path,{'Authorization':'Bearer '+cfg['PROXY_CONTROLLER_SECRET']})
  need(ctl('/configs').get('ipv6') is False and ctl('/proxies/PROXY').get('now')=='IPFly-Exit','代理状态不符')
  for tool in ['iptables-nft','ip6tables-nft']:
-  for key in (['OUTPUT','INPUT'] if tool.startswith('ip6') else ['OUTPUT']):
+  for key in ['OUTPUT','INPUT']:
+   name=g.GATE if key=='INPUT' and tool=='iptables-nft' else g.CHAIN
    lines=[s for s in fw(tool,'-S',key).splitlines() if s.startswith('-A ')]
-   need(lines and lines[0]=='-A '+key+' -j '+g.CHAIN,'首条跳转不符')
+   need(lines and lines[0]=='-A '+key+' -j '+name and lines.count(lines[0])==1,'首条跳转不符')
   lines=fw(tool,'-S',g.CHAIN).splitlines()
   need(lines and lines[-1]=='-A '+g.CHAIN+' -j DROP','末尾规则不符')
   if tool.startswith('ip6'):need(len([s for s in lines if s.startswith('-A ')])==1,'IPv6 存在额外规则')
+ gate=fw('iptables-nft','-S',g.GATE)
+ need('--datestop' in gate and ' --dport 7890 -j DROP' in gate,'助手代理入口未受限')
+ app=fw('iptables-nft','-S',g.CHAIN)
+ need('--uid-owner 61234' not in app and '--uid-owner 0' in app and '--datestop' in app,'临时许可不符')
  print('命名空间、跳转、出口选项与运行时 IPv6 开关已核对')
  js="""
 const net=require('net');
@@ -1127,7 +1380,7 @@ s.listen(0,'::1',async()=>{
   result=sp.run([g.DOCKER,'exec','-u','claude',c,'/usr/bin/curl','-q','--silent','--head','--noproxy','','--proxy','http://127.0.0.1:7890','--max-time','10','-o','/dev/null','-w','%{http_code}','https://www.apple.com/'],env=g.ENV,text=True,capture_output=True,timeout=13)
   need(result.returncode==0 and re.fullmatch('[23][0-9]{2}',result.stdout),'HTTPS 路径尚未验证')
   print('指定代理 HTTPS 测试通过，不能证明最终出口身份')
- else:print('未做外网 HTTPS 测试')
+ else:print('已检查自动 HTTPS 成功时间，未另发手工测试请求')
  need(ready()[1]==c,'容器已变，须重验')
  print('未验证桌面原生直连、浏览器所有请求、服务商远端 IPv6 及长会话。')
 if __name__=='__main__':
